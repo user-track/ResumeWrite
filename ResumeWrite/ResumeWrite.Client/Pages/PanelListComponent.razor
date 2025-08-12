@@ -1,0 +1,53 @@
+﻿@page "/panellist"
+@inject ResumeContext ResumeContext
+
+<MudGrid>
+    <MudItem Style="align-content:left" xs="12" sm="12">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" DropShadow="false" Href="/createpanel">Create New Panel</MudButton>
+    </MudItem>
+    <MudItem Style="align-content:right">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" DropShadow="false">Previous Month</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" DropShadow="false" >Current Month</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" DropShadow="false">Next Month</MudButton>
+    </MudItem>
+    <MudItem xs="12" sm="12">
+        <MudPaper Class="pa-4" Style="padding-top:5px">
+            @if (_interviewPanels.Count > 0)
+            {
+                <MudDataGrid Class="table" Items="_interviewPanels">
+    <PropertyColumn Property="interviewpanel => interviewpanel.InterviewDescription" />
+    <PropertyColumn Property="interviewpanel => interviewpanel.InterviewFrom" />
+    <PropertyColumn Property="interviewpanel => interviewpanel.InterviewTo" />
+    <TemplateColumn CellClass="d-flex justify-end">
+        <CellTemplate>
+                <MudStack Row>
+                     <a href="@($"/createpanel?id={context.Item.InterviewPanelId}")">Edit</a>                
+                </MudStack>
+        </CellTemplate>
+    </TemplateColumn>
+    
+</MudDataGrid>
+}
+
+<MudText>       
+        Therer is no available interview panels
+    </MudText>
+
+</MudPaper>
+</MudItem>
+</MudGrid>
+
+@code {
+    List<InterviewPanel> _interviewPanels { get; set; } 
+    private int Month { get; set; } = DateTime.Now.Month;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (_interviewPanels == null)
+        {
+            int Year = DateTime.Now.Year;
+            _interviewPanels = ResumeContext.InterviewPanels.Where(panel => panel.InterviewFrom.Value.Year == Year).ToList();
+        }
+    }
+
+}

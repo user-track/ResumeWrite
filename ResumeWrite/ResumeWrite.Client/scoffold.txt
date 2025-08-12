@@ -1,0 +1,1 @@
+﻿Scaffold-DbContext "Server=DESKTOP-RMOAE22;Initial Catalog=ResumeScr;User ID=sa;Password=sa1234;TrustServerCertificate=True" Microsoft.EntityFrameworkCore.SqlServer -OutputDir Data -Force -context ResumeContext

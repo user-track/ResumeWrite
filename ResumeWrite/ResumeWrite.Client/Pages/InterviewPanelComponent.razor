@@ -1,0 +1,96 @@
+﻿@page "/createpanel"
+@page "/createpanel/{Id:int}"
+
+@using Microsoft.EntityFrameworkCore
+@inject ResumeContext _ctx
+
+<MudGrid>
+    <MudItem xs="12" sm="12">
+        <MudPaper Class="pa-4" Style="padding-top:5px">
+            <MudForm IsValid="IsValid">
+                <MudText> Panel Information </MudText>
+               
+                    <div class="mb-3">
+                        
+                    <MudTextField id="interviewdescription" @bind-Value="InterviewPanelModel.InterviewDescription" class="form-control" 
+                     Label="Interview Description(technology .net/java etc)" Required="true" RequiredError="Required"/>
+                       
+                    </div>
+                    <div class="mb-3">                        
+                   
+                    <MudDatePicker @bind-Date="_fromdate" Label="Interview between dates, From" Required="true" RequiredError="Required" />
+                    </div>
+                    <div class="mb-3">                        
+                    
+                    <MudDatePicker @bind-Date="_todate" Label="Interview between dates, To" Required="true" RequiredError="Required" />
+                        
+                    </div>
+                    <div class="mb-3">                        
+                    <MudTextField id="tolistemails" @bind-Value="InterviewPanelModel.ToListEmails" class="form-control"
+                                  Label="Interview taking persons email addresse(s)" Required="true" RequiredError="Required" />
+                        
+                    </div>
+                    <div class="mb-3">
+                        
+                    <MudTextField id="tomessage" @bind-Value="InterviewPanelModel.ToMessage" class="form-control"
+                                  Label="Description and Interview meet link such as skype, team meets, google, zoom" Lines="10" Required="true" RequiredError="Required" />
+                       
+                    </div>
+
+
+                <div class="form-group">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" DropShadow="false" OnClick="Submit">Sumbit</MudButton>
+
+                </div>
+               
+            </MudForm>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+@code {
+    private bool IsValid { get; set; }
+    private DateTime? _fromdate = DateTime.Today;
+    private DateTime? _todate = DateTime.Today;
+    private InterviewPanel InterviewPanelModel = new InterviewPanel();
+
+    [Parameter]
+    public int Id { get; set; }
+
+    protected override void OnInitialized()
+    {
+        //check if id is passed
+        if(Id > 0)
+        {
+            //get interview panel by id
+            InterviewPanelModel = _ctx.InterviewPanels.FirstOrDefault(c => c.InterviewPanelId == Id);
+            if (InterviewPanelModel != null)
+            {
+                _fromdate = InterviewPanelModel.InterviewFrom;
+                _todate = InterviewPanelModel.InterviewTo;
+            }
+            else InterviewPanelModel = new();
+        }
+    }
+    void Submit()
+    {
+        if (IsValid)
+        {
+            //get interview panel by id
+            if (InterviewPanelModel.InterviewPanelId > 0)
+            {
+                var existingPanel = _ctx.InterviewPanels.FirstOrDefault(c => c.InterviewPanelId == InterviewPanelModel.InterviewPanelId);
+                existingPanel.InterviewDescription = InterviewPanelModel.InterviewDescription;
+                existingPanel.InterviewFrom = _fromdate;
+                existingPanel.InterviewTo = _todate;
+                existingPanel.ToListEmails = InterviewPanelModel.ToListEmails;
+                existingPanel.ToMessage = InterviewPanelModel.ToMessage;
+                _ctx.Entry<InterviewPanel>(InterviewPanelModel).State = EntityState.Modified;
+            }
+            else
+            {
+                _ctx.InterviewPanels.Add(InterviewPanelModel);
+            }
+            _ctx.SaveChanges();
+        }
+    }
+}

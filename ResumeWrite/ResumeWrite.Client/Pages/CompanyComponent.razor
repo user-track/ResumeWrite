@@ -1,0 +1,70 @@
+﻿@page "/company"
+@using Microsoft.EntityFrameworkCore
+@inject ResumeContext _ctx
+
+<MudGrid>
+    <MudItem xs="12" sm="12">
+        <MudPaper Class="pa-4" Style="padding-top:5px">
+            <MudForm IsValid="IsValid">
+                <MudText> Company Information </MudText>
+               
+                <div class="mb-3">                    
+                    <MudTextField id="companyname" @bind-Value="CompanyModel.CompanyName" class="form-control" Label="Company Name" Required="true"/>
+                    
+                </div>
+                <div class="mb-3">                   
+                    <MudTextField id="address" @bind-Value="CompanyModel.Address" class="form-control" Label="Address(optional)"/>                    
+                </div>
+                <div class="mb-3">                    
+                    <MudTextField id="emailsmtp" @bind-Value="CompanyModel.EmailSmtp" class="form-control" Label="SMTP server Address(POP)"/>                    
+                </div>
+                <div class="mb-3">                   
+                    <MudTextField id="emailuname" @bind-Value="CompanyModel.EmailUname" class="form-control" Label="POP email User Name" />                    
+                </div>
+                <div class="mb-3">                   
+                    <MudTextField id="emailpasswd"  InputType="InputType.Password" 
+                    @bind-Value="CompanyModel.EmailPasswd" class="form-control" Label="POP email Password" />                   
+                </div>
+                <div class="form-group">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" DropShadow="false" OnClick="Submit">Sumbit</MudButton>
+                </div>
+            </MudForm>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private bool IsValid { get; set; }
+    Company CompanyModel = new();
+
+    void Submit()
+    {
+        if (IsValid)
+        {
+            //get company by id
+            if (CompanyModel.CompanyId > 0)
+            {
+                var existingCompany = _ctx.Companies.FirstOrDefault(c => c.CompanyId == CompanyModel.CompanyId);
+                existingCompany.CompanyName = CompanyModel.CompanyName;
+                existingCompany.Address = CompanyModel.Address;
+                existingCompany.EmailSmtp = CompanyModel.EmailSmtp;
+                existingCompany.EmailUname = CompanyModel.EmailUname;
+                existingCompany.EmailPasswd = CompanyModel.EmailPasswd;
+
+                _ctx.Entry<Company>(CompanyModel).State = EntityState.Modified;
+            }
+            else
+            {
+                _ctx.Companies.Add(CompanyModel);
+            }
+
+            _ctx.SaveChanges();
+            //CompanyModel = new Company(); // Reset the model after submission
+        }
+        else
+        {
+            // Handle validation errors
+        }
+    }
+
+}

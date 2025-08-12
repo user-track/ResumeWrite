@@ -1,0 +1,4 @@
+wwwroot\appsettings.Development.json
+wwwroot\appsettings.json
+F:\ResumeBuilder\ResumeWrite\ResumeWrite\ResumeWrite.Client\wwwroot\appsettings.Development.json
+F:\ResumeBuilder\ResumeWrite\ResumeWrite\ResumeWrite.Client\wwwroot\appsettings.json

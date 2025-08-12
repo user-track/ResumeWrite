@@ -1,0 +1,92 @@
+﻿@page "/create"
+@inject ResumeContext ResumeContext
+@inject NavigationManager _navigationManager
+<MudGrid>
+    <MudItem xs="12" sm="12">
+        <MudPaper Class="pa-4" Style="padding-top:5px">
+            <MudForm IsValid="IsValid" @ref="_form">
+                <MudText> Create Interview Appointment </MudText>
+
+
+                <MudTextField @bind-Value="_resume.FirstName" Label="First Name"
+                              Variant="Variant.Text" Required="true" RequiredError="First Name is required" class="form-control"></MudTextField>
+
+                <MudTextField @bind-Value="_resume.LastName" Label="Last Name"
+                              Variant="Variant.Text" Required="true" RequiredError="Last Name is required"></MudTextField>
+
+                <fieldset>
+                    <legend>Gender:</legend>
+                    <MudRadioGroup @bind-Value="_resume.Gender">
+                        <MudRadio Value="@("Male")" Color="Color.Primary">Male</MudRadio>
+                        <MudRadio Value="@("Female")" Color="Color.Primary">Female</MudRadio>
+                    </MudRadioGroup>
+                </fieldset>
+                <MudDatePicker Label="DOB" @bind-Date="_date" />
+                <MudNumericField @bind-Value="_resume.Experience" Label="Experience in Years" Min="0" Max="35" Required="true"
+                                 RequiredError="Experience is required" />
+
+
+
+
+                <MudSelect @bind-Value="_resume.Ratings" Label="Select Ratings" AdornmentColor="Color.Primary">
+                    <MudSelectItem Value="1">1</MudSelectItem>
+                    <MudSelectItem Value="2">2</MudSelectItem>
+                    <MudSelectItem Value="3">3</MudSelectItem>
+                    <MudSelectItem Value="4">4</MudSelectItem>
+                    <MudSelectItem Value="5">5</MudSelectItem>
+
+                </MudSelect>
+                <div class="form-group">
+                    <fieldset>
+                        <legend>Interview Date & Time</legend>
+                        <MudDatePicker  @bind-Date="_interviewDate" />
+                        <MudTimePicker Label="12 hours" AmPm="true" @bind-Time="_time" />
+                    </fieldset>
+                </div>
+
+               
+            </MudForm>
+            <div class="form-group">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" DropShadow="false" OnClick="@(() => _form.Validate())">Validate</MudButton>
+                </div>
+            <div class="form-group">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" DropShadow="false" OnClick="Submit" ButtonType="ButtonType.Button">1Sumbit</MudButton>
+
+            </div>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+
+    //MudForm form;
+    private DateTime? _date = DateTime.Today;
+    private DateTime? _interviewDate = DateTime.Today;
+    private bool IsValid { get; set; }
+    private Resume _resume = new Resume();
+
+    private TimeSpan? _time = new TimeSpan(00, 00, 00);
+    MudForm _form;
+
+    void Submit()
+    {
+        IsValid = _form.IsValid;
+        if (IsValid)
+        {
+            _resume.ResumeId = ResumeContext.Resumes.Count() + 1;
+            _resume.Dob = _date.Value;
+            _resume.InterviewTime = new DateTime(_interviewDate.Value.Year,
+                _interviewDate.Value.Month,_interviewDate.Value.Day,_time.Value.Hours,_time.Value.Minutes,0);
+             
+            ResumeContext.Resumes.Add(_resume);
+            ResumeContext.SaveChanges();
+            // Here you can add logic to save the resume or perform any other action
+            Console.WriteLine("Resume submitted successfully!");
+            _navigationManager.NavigateTo("/panellist");
+        }
+        else
+        {
+            Console.WriteLine("Form is not valid.");
+        }
+    }
+}
